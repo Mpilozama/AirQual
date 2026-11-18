@@ -7,13 +7,14 @@ from google import genai
 
 load_dotenv()
 
-# Put the current model name from Google's docs in .env as GEMINI_MODEL
-# so you never have to touch the code when models get retired.
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
 TIMEOUT = 10  # seconds, so a slow API can't hang the app
 
 GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search"
 AIR_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
+
+WHO_PM25_24H = 15     # µg/m³, WHO 2021 guideline, 24-hour average
+WHO_PM25_ANNUAL = 5   # µg/m³, WHO 2021 guideline, annual average
 
 _client = None
 
@@ -65,8 +66,8 @@ def get_climate_data(city):
 
 
 def get_neighbor_data(lat, lon):
-    """PLACEHOLDER: a point ~0.1 degree away. Not a real 'wealthy suburb' yet.
-    The data engineering phase should replace this with a table of labelled locations."""
+    """PLACEHOLDER: coordinates offset ~0.1° (~11 km). Replace with a labelled
+    locations table before treating this as a real neighbourhood comparison."""
     try:
         aq = requests.get(
             AIR_URL,
@@ -93,12 +94,16 @@ def calculate_footprint(transport, diet, energy):
 
 def get_climate_advice(city_data, score):
     pm25 = city_data["pm25"]
-    if pm25 > 15:
+    if pm25 > WHO_PM25_24H:
         return (
-            f"CRITICAL: {city_data['city']}'s air is {round(pm25 / 5, 1)}x over WHO limits. "
-            f"Your {score}kg footprint adds to this local crisis."
+            f"{city_data['city']}'s current PM2.5 estimate is {pm25} µg/m³, about "
+            f"{round(pm25 / WHO_PM25_24H, 1)}x the WHO 24-hour guideline of {WHO_PM25_24H}. "
+            "This is one reading, so it says little about long-term exposure."
         )
-    return "Your local air is currently stable, but every kg of CO2 matters for 2030."
+    return (
+        f"{city_data['city']}'s current PM2.5 estimate is within the WHO 24-hour guideline. "
+        "One reading says little about long-term exposure."
+    )
 
 
 def get_ai_disruption(user_data, city_data, neighbor_pm25):
@@ -153,11 +158,11 @@ def get_2030_prediction(city_data, score):
             "The air will move from 'unhealthy' to 'unbreathable' for 100 days a year."
         )
 
-    
+
 ALLOWED_YEARS = [2030, 2035, 2040, 2050, 2075, 2100]
 
+
 def get_future_scenarios(city_data, score, neighbor_pm25, year):
-    # Clean the year so a weird value can't break the prompt
     try:
         year = int(year)
     except (TypeError, ValueError):
