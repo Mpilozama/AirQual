@@ -108,7 +108,7 @@ def get_climate_advice(city_data, score):
 
 def get_ai_disruption(user_data, city_data, neighbor_pm25):
     neighbor_line = (
-        f"The nearby area has a PM2.5 of {neighbor_pm25}."
+        f"The nearby area has a model-estimated PM2.5 of {neighbor_pm25}."
         if neighbor_pm25 is not None
         else "Nearby comparison data is unavailable, so skip the neighbor comparison."
     )
@@ -119,9 +119,9 @@ def get_ai_disruption(user_data, city_data, neighbor_pm25):
     {neighbor_line}
 
     TASK: Write exactly 3 sentences, an 'Uncomfortable Truth'.
-    1. Tell them how their specific footprint (from {user_data['transport']}) is trapping heat in their community.
-    2. Explain the health damage (lungs, heart, life expectancy).
-    3. Highlight the inequality between them and the neighbor (if data is available).
+    1. Explain how their daily carbon output (from {user_data['transport']}) contributes to global warming, which is a separate problem from the local air pollution above. Do not claim it caused the local PM2.5.
+    2. Explain the health damage fine particles can do (lungs, heart). Do not quote statistics or percentages.
+    3. Mention the nearby reading only as a model estimate. Do not claim inequality unless the numbers clearly differ, and if they are equal, say the data cannot tell the two places apart.
     Tone: Disruptive, haunting, and urgent. No corporate talk. No 'lame' advice.
     """
     try:
@@ -143,9 +143,10 @@ def get_2030_prediction(city_data, score):
 
     TASK: Project the reality of this city in the year 2030 if nothing changes.
     Focus on:
-    1. The 'Heat Island' effect (how much hotter this specific city will get).
-    2. The 'Unbreathable' days per year.
+    1. How heat could change daily life in this city.
+    2. How often the air could be unhealthy to breathe.
     3. The specific impact on the general public.
+    RULES: You have no climate model. Do NOT state any number of degrees, days or percentages. Use words like "could" and "likely".
 
     TONE: Brutal, prophetic, and gritty. Max 3 sentences. No fluff.
     """
@@ -154,8 +155,9 @@ def get_2030_prediction(city_data, score):
     except Exception as e:
         print(f"[gemini error] {e}")
         return (
-            f"By 2030, {city_data['city']} faces a 2.5°C surge. "
-            "The air will move from 'unhealthy' to 'unbreathable' for 100 days a year."
+            f"By 2030, {city_data['city']} could see hotter summers and more days when the air is "
+            "unhealthy to breathe, unless emissions and pollution fall. "
+            "(General statement, not a forecast. The AI service was unavailable.)"
         )
 
 
