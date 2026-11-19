@@ -119,9 +119,9 @@ def get_ai_disruption(user_data, city_data, neighbor_pm25):
     {neighbor_line}
 
     TASK: Write exactly 3 sentences, an 'Uncomfortable Truth'.
-    1. Tell them how their specific footprint (from {user_data['transport']}) is trapping heat in their community.
-    2. Explain the health damage (lungs, heart, life expectancy).
-    3. Highlight the inequality between them and the neighbor (if data is available).
+    1. Explain how their daily carbon output (from {user_data['transport']}) contributes to global warming, which is a separate problem from the local air pollution above. Do not claim it caused the local PM2.5.
+    2. Explain the health damage fine particles can do (lungs, heart). Do not quote statistics or percentages.
+    3. Mention the nearby reading only as a model estimate. Do not claim inequality unless the numbers clearly differ, and if they are equal, say the data cannot tell the two places apart.
     Tone: Disruptive, haunting, and urgent. No corporate talk. No 'lame' advice.
     """
     try:
