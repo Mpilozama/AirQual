@@ -3,11 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Air quality in {{ result_city }}</title>
+    <title>Air quality in {{ result_city }} — AirQual</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-{# Simplified bands for PM2.5 (µg/m³), loosely based on WHO and US EPA guidance #}
 {% if pm25 <= 15 %}
   {% set lvl = 'good' %}{% set lvl_label = 'Good' %}
   {% set lvl_text = "Within the World Health Organization's daily guideline. Fine for most outdoor activity." %}
@@ -37,6 +36,9 @@
         <p><strong>Fine dust (PM2.5)</strong> is tiny particles from smoke and exhaust, small enough to get deep into your lungs. It's the main number used to judge air quality.</p>
         <p><strong>µg/m³</strong> is just the unit: micrograms of dust in each cubic metre of air.</p>
         <p><strong>Ozone</strong> is smog near the ground. It can make breathing feel tight, especially on hot days.</p>
+        <p><strong>Ground monitor vs model estimate:</strong> a monitor is a real sensor measuring the air in one spot. A model estimate is a computer's best guess for a wide area. Models are available everywhere, but can't see your neighbourhood.</p>
+        <p><strong>AQI</strong> is an index from 0 upwards, not a measurement in µg/m³. Different countries scale it differently.</p>
+        <p><strong>CO₂e</strong> means all climate-warming gases, converted to the equivalent amount of carbon dioxide.</p>
     </details>
 
     {% if comparison %}
@@ -135,10 +137,33 @@
 
     <section class="card">
         <h2>Your carbon footprint</h2>
-        <p class="big">{{ result_score }} <span>kg of CO₂ per day</span></p>
-        <progress class="meter" value="{{ result_score }}" max="7.8" aria-label="Your score on a scale from 0.5 to 7.8">{{ result_score }}</progress>
-        <div class="meter-labels"><span>Lowest possible</span><span>Highest possible</span></div>
-        <p class="hint">A rough estimate from your three answers, not a precise measurement. The scale shows the range this quiz can produce.</p>
+        <p class="big">{{ footprint.total }} <span>kg CO₂e per day</span></p>
+        <p class="hint">About {{ footprint.per_year_tonnes }} tonnes a year. "CO₂e" means all climate-warming gases, converted to the equivalent amount of carbon dioxide. Your biggest share: <strong>{{ footprint.biggest }}</strong>.</p>
+
+        <ul class="breakdown">
+        {% for row in footprint.breakdown %}
+            <li>
+                <div class="row"><span>{{ row.label }}</span><span>{{ row.kg }} kg ({{ row.share }}%)</span></div>
+                <progress class="meter" value="{{ row.kg }}" max="{{ footprint.total }}" aria-label="{{ row.label }}">{{ row.kg }}</progress>
+            </li>
+        {% endfor %}
+        </ul>
+
+        {% if footprint.assumed %}
+        <p class="callout">You chose "not sure" for some answers, so we assumed: {{ footprint.assumed | join('; ') }}.</p>
+        {% endif %}
+
+        <p class="hint">This covers travel, food and home electricity only. Flights, shopping and other things aren't included. Your carbon footprint warms the whole planet. It is a separate problem from the fine dust in your local air, which comes from local and regional sources such as traffic, industry and burning.</p>
+
+        <details>
+            <summary>Where do these numbers come from?</summary>
+            <ul class="hint">
+                <li>Electricity: South Africa's 2024 national grid emission factor, 0.960 kg CO₂e per kWh (Department of Forestry, Fisheries and the Environment).</li>
+                <li>Food: Scarborough et al. (2014), <em>Climatic Change</em>. UK diets, so only an approximation for South Africa.</li>
+                <li>Cars and buses: UK Government 2025 conversion factors, so South African vehicles may differ.</li>
+                <li>Distance and electricity answers are ranges, and we use the middle of each range.</li>
+            </ul>
+        </details>
     </section>
 
     <section class="card ai">
