@@ -7,3 +7,12 @@ if (form) {
         btn.textContent = 'Checking your air…';
     });
 }
+
+// Hide the distance question for walkers and cyclists — it doesn't apply
+const transport = document.getElementById('transport');
+const distanceField = document.getElementById('distance-field');
+if (transport && distanceField) {
+    const toggle = () => { distanceField.hidden = transport.value === 'walk'; };
+    transport.addEventListener('change', toggle);
+    toggle();
+}
