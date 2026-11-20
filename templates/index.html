@@ -3,15 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>EcoChange: how clean is your air?</title>
+    <title>AirQual — how clean is your air?</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 <main class="page">
     <header class="intro">
-        <h1>How clean is the air where you live?</h1>
-        <p class="lead">Tell us your city and a few daily habits. In about a minute you'll see today's air quality, what it means for your health, and a rough estimate of your carbon footprint.</p>
+        <!-- Logo goes here: <img src="{{ url_for('static', filename='assets/airqual-logo.svg') }}" alt="AirQual" class="logo"> -->
+        <h1>The air we breathe isn't equal.</h1>
+        <p class="lead">AirQual shows how clean the air is where you live, whether anyone is actually measuring it, and what your own daily habits add to climate change. It exists to make the invisible gap in air quality visible.</p>
     </header>
+
+    <ol class="steps">
+        <li><strong>1. Tell us where you live</strong>We look up the air quality there.</li>
+        <li><strong>2. Answer a few questions</strong>About travel, food and electricity.</li>
+        <li><strong>3. See your results</strong>Air, monitoring in your area, and your footprint.</li>
+    </ol>
+
+    <details class="card explain">
+        <summary>New to this? What do these words mean?</summary>
+        <p><strong>PM2.5 (fine dust):</strong> tiny particles in smoke and exhaust, far thinner than a human hair, that can reach deep into your lungs.</p>
+        <p><strong>µg/m³:</strong> micrograms per cubic metre of air. It's how fine dust is measured.</p>
+        <p><strong>Ground monitor vs model estimate:</strong> a monitor is a real sensor measuring the air in one spot. A model estimate is a computer's best guess for a wide area. Models are available everywhere, but can't see your neighbourhood.</p>
+        <p><strong>WHO guideline:</strong> the World Health Organization recommends fine dust stay under 15 µg/m³ as a 24-hour average and 5 µg/m³ as a yearly average.</p>
+        <p><strong>Carbon footprint (kg CO₂e):</strong> the climate-warming gases linked to your habits, converted into the equivalent amount of carbon dioxide.</p>
+    </details>
 
     {% if error %}
     <p class="notice" role="alert">{{ error }}</p>
@@ -19,9 +35,9 @@
 
     <form action="/calculate" method="POST" id="check-form" class="card">
         <div class="field">
-            <label for="city">Your city or town</label>
-            <input type="text" id="city" name="city" placeholder="e.g. Soweto" required autofocus>
-            <p class="hint">Use the town name only, without the country.</p>
+            <label for="city">Where do you live?</label>
+            <input type="text" id="city" name="city" placeholder="e.g. Soweto, Durban, Kampala" required autofocus>
+            <p class="hint">A city or town. It works worldwide, but South Africa has the most detailed data.</p>
         </div>
 
         <div class="field">
@@ -34,23 +50,61 @@
             </select>
         </div>
 
+        <div class="field" id="distance-field">
+            <label for="distance">On a typical day, how far do you travel?</label>
+            <select id="distance" name="distance">
+                <option value="short">Under 10 km</option>
+                <option value="medium" selected>10 to 30 km</option>
+                <option value="long">30 to 60 km</option>
+                <option value="very_long">More than 60 km</option>
+                <option value="unsure">Not sure</option>
+            </select>
+            <p class="hint">Add up all your trips in one day.</p>
+        </div>
+
         <div class="field">
             <label for="diet">What do you usually eat?</label>
             <select id="diet" name="diet">
-                <option value="meat_heavy">Meat most days</option>
-                <option value="balanced" selected>A bit of everything</option>
+                <option value="meat_heavy">Meat at most meals</option>
+                <option value="balanced" selected>Meat a few times a week</option>
+                <option value="low_meat">Meat once or twice a week</option>
+                <option value="fish">Fish but no other meat</option>
                 <option value="vegetarian">Vegetarian</option>
                 <option value="vegan">Vegan</option>
             </select>
         </div>
 
         <div class="field">
-            <label for="energy">Where does your home electricity come from?</label>
+            <label for="kwh">How much electricity does your home use in a month?</label>
+            <select id="kwh" name="kwh">
+                <option value="low">Under 200 kWh</option>
+                <option value="mid" selected>200 to 400 kWh</option>
+                <option value="high">400 to 700 kWh</option>
+                <option value="very_high">More than 700 kWh</option>
+                <option value="unsure">Not sure</option>
+            </select>
+            <p class="hint">"kWh" (kilowatt-hours) is the unit on your electricity bill or prepaid meter app.</p>
+        </div>
+
+        <div class="field">
+            <label for="household">How many people live in your home?</label>
+            <select id="household" name="household">
+                <option value="1">1</option><option value="2">2</option>
+                <option value="3" selected>3</option><option value="4">4</option>
+                <option value="5">5</option><option value="6">6 or more</option>
+                <option value="unsure">Not sure</option>
+            </select>
+            <p class="hint">We split the home's electricity between everyone living there.</p>
+        </div>
+
+        <div class="field">
+            <label for="energy">Where does your home's electricity come from?</label>
             <select id="energy" name="energy">
-                <option value="fossil">The national grid (mostly coal)</option>
-                <option value="mixed">Grid plus some solar</option>
+                <option value="fossil">The national grid, with no solar</option>
+                <option value="mixed">The grid plus some solar</option>
                 <option value="renewable">Mostly solar or other renewables</option>
             </select>
+            <p class="hint">South Africa's grid is still mostly coal-powered.</p>
         </div>
 
         <div class="field">
