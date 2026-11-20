@@ -13,6 +13,7 @@ from utils.ai_functions import (
     get_future_scenarios,
     get_neighbor_data,
 )
+from utils.footprint import calculate_footprint_detailed
 from utils.stations import (
     attach_station_readings,
     get_airqo_for_place,
@@ -46,12 +47,19 @@ def calculate():
     user_diet = request.form.get("diet")
     user_energy = request.form.get("energy")
     user_year = request.form.get("year", "2030")
+    user_distance = request.form.get("distance", "unsure")
+    user_kwh = request.form.get("kwh", "unsure")
+    user_household = request.form.get("household", "unsure")
 
     city_info = get_climate_data(user_city)
     if not city_info:
         return "City not found (or the air quality service is unreachable). Go back and try another location.", 404
 
-    score = calculate_footprint(user_transport, user_diet, user_energy)
+    footprint = calculate_footprint_detailed(
+        user_transport, user_distance, user_diet, user_energy, user_kwh, user_household
+    )
+    score = footprint["total"]
+
     neighbor_pm25 = get_neighbor_data(city_info["lat"], city_info["lon"])
     comparison = attach_station_readings(get_area_comparison(user_city))
     station = get_nearest_station(city_info["lat"], city_info["lon"])
@@ -69,6 +77,7 @@ def calculate():
         "footprint.html",
         result_city=city_info["city"],
         result_score=score,
+        footprint=footprint,
         health_text=ai_verdict,
         prediction_text=prediction_text,
         pm25=city_info["pm25"],
@@ -82,7 +91,7 @@ def calculate():
     )
 
 
-@app.route('/coverage')
+@app.route("/coverage")
 def coverage():
     report = _load_json("za_coverage.json")
     sites = [
@@ -96,7 +105,6 @@ def coverage():
         if is_active(s) and measures_pm25(s)
     ]
 
-    # Same distance bands the rest of the app uses
     for r in report:
         d = r.get("distance_km")
         if d is not None and d <= 15:
@@ -108,7 +116,7 @@ def coverage():
 
     uncovered_count = sum(1 for r in report if r["band"] == "uncovered")
     return render_template(
-        'coverage.html',
+        "coverage.html",
         report=report,
         sites=sites,
         site_count=len(sites),
