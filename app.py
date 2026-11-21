@@ -5,7 +5,6 @@ from datetime import datetime
 from flask import Flask, render_template, request
 
 from utils.ai_functions import (
-    calculate_footprint,
     get_2030_prediction,
     get_ai_disruption,
     get_area_comparison,
@@ -33,6 +32,17 @@ def _load_json(name):
             return json.load(f)
     except (OSError, ValueError):
         return []
+
+
+def build_compare_chart(comparison):
+    if not comparison:
+        return None
+    areas = comparison["areas"]
+    return {
+        "labels": [a["name"] for a in areas],
+        "model": [a.get("pm25") for a in areas],
+        "airqo": [(a.get("airqo") or {}).get("pm25") if a.get("airqo") else None for a in areas],
+    }
 
 
 @app.route("/")
@@ -78,6 +88,7 @@ def calculate():
         result_city=city_info["city"],
         result_score=score,
         footprint=footprint,
+        compare_chart=build_compare_chart(comparison),
         health_text=ai_verdict,
         prediction_text=prediction_text,
         pm25=city_info["pm25"],
@@ -91,7 +102,7 @@ def calculate():
     )
 
 
-@app.route("/coverage")
+@app.route('/coverage')
 def coverage():
     report = _load_json("za_coverage.json")
     sites = [
@@ -116,7 +127,7 @@ def coverage():
 
     uncovered_count = sum(1 for r in report if r["band"] == "uncovered")
     return render_template(
-        "coverage.html",
+        'coverage.html',
         report=report,
         sites=sites,
         site_count=len(sites),
