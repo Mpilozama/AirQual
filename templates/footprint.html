@@ -20,181 +20,147 @@
   {% set lvl = 'severe' %}{% set lvl_label = 'Very unhealthy' %}
   {% set lvl_text = "Far above the guideline. Limit time outside and keep windows closed if you can." %}
 {% endif %}
+{% set frac = [pm25 / 60, 1] | min %}
 
-<main class="page">
-    <a href="/" class="back">&larr; Check another city</a>
+<main class="page wide">
+    <div class="nav-header">
+        <a href="/"><img src="{{ url_for('static', filename='assets/airqual-logo.svg') }}" alt="AirQual" class="brand-logo" onerror="this.style.display='none'"></a>
+        <a href="/" class="back">&larr; Check another city</a>
+    </div>
 
-    <section class="card hero hero-{{ lvl }}">
-        <p class="eyebrow-less">Air quality right now in {{ result_city }}</p>
-        <h1>{{ lvl_label }}</h1>
-        <p class="lead">{{ lvl_text }}</p>
-        <p class="stat">Fine dust level: <strong>{{ pm25 }}</strong> µg/m³ &middot; the WHO daily guideline is 15</p>
+    <!-- Hero -->
+    <section class="hero hero-{{ lvl }}">
+        <div>
+            <p class="eyebrow">Air right now in</p>
+            <h1 class="place">{{ result_city }}</h1>
+            <p class="verdict">{{ lvl_label }}</p>
+            <p class="lead">{{ lvl_text }}</p>
+        </div>
+        <div class="gauge">
+            <svg viewBox="0 0 200 120" role="img" aria-label="Fine dust {{ pm25 }} micrograms per cubic metre. The WHO 24-hour guideline is 15.">
+                <path d="M10 100 A90 90 0 0 1 190 100" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="14" stroke-linecap="round"/>
+                <path class="gauge-arc" d="M10 100 A90 90 0 0 1 190 100" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-dasharray="{{ (frac * 283) | round(1) }} 283"/>
+                <line x1="42" y1="42" x2="30.7" y2="30.7" stroke="#fff" stroke-width="3"/>
+                <text class="gauge-tick" x="8" y="22">WHO 15</text>
+                <text class="gauge-num" x="100" y="90" text-anchor="middle" data-to="{{ pm25 }}">{{ pm25 }}</text>
+                <text class="gauge-unit" x="100" y="108" text-anchor="middle">µg/m³ fine dust</text>
+            </svg>
+        </div>
     </section>
 
-    <details class="card explain">
-        <summary>What do these terms mean?</summary>
-        <p><strong>Fine dust (PM2.5)</strong> is tiny particles from smoke and exhaust, small enough to get deep into your lungs. It's the main number used to judge air quality.</p>
-        <p><strong>µg/m³</strong> is just the unit: micrograms of dust in each cubic metre of air.</p>
-        <p><strong>Ozone</strong> is smog near the ground. It can make breathing feel tight, especially on hot days.</p>
-        <p><strong>Ground monitor vs model estimate:</strong> a monitor is a real sensor measuring the air in one spot. A model estimate is a computer's best guess for a wide area. Models are available everywhere, but can't see your neighbourhood.</p>
-        <p><strong>AQI</strong> is an index from 0 upwards, not a measurement in µg/m³. Different countries scale it differently.</p>
-        <p><strong>CO₂e</strong> means all climate-warming gases, converted to the equivalent amount of carbon dioxide.</p>
-    </details>
-
-    {% if comparison %}
-    <section class="card">
-        <h2>Two neighbourhoods: {{ comparison.areas[0].name }} vs {{ comparison.areas[1].name }}</h2>
-        <div class="compare">
-            {% for a in comparison.areas %}
-            <div>
-                <span class="num">{{ a.pm25 if a.pm25 is not none else 'n/a' }}</span>
-                <span class="cap">{{ a.name }} ({{ a.context }})</span>
-                {% if a.station and a.station.coverage != 'none nearby' %}
-                <span class="cap">Nearest ground monitor: {{ a.station.name }}, {{ a.station.distance_km }} km away</span>
-                <span class="cap"><strong>Measured AQI: {{ a.station.aqi_pm25 if a.station.aqi_pm25 is not none else 'n/a' }}</strong> <em>(an index, not µg/m³)</em></span>
-                {% elif a.station and a.station.distance_km <= 50 %}
-                <span class="cap"><strong>No ground monitor within 15 km.</strong></span>
-                <span class="cap">For reference only: {{ a.station.name }}, {{ a.station.distance_km }} km away, AQI {{ a.station.aqi_pm25 if a.station.aqi_pm25 is not none else 'n/a' }}</span>
-                {% else %}
-                <span class="cap"><strong>No ground monitor within 50 km.</strong></span>
-                {% endif %}
+    <div class="results-grid">
+        <!-- Glossary -->
+        <details class="card span-2">
+            <summary style="cursor:pointer; font-weight:600; color:var(--forest);">What do these terms mean?</summary>
+            <div style="margin-top:16px; font-size:0.95rem; color:var(--muted);">
+                <p><strong>Fine dust (PM2.5)</strong> is tiny particles from smoke and exhaust, small enough to get deep into your lungs. It's the main number used to judge air quality.</p>
+                <p><strong>µg/m³</strong> is just the unit: micrograms of dust in each cubic metre of air.</p>
+                <p><strong>Ozone</strong> is smog near the ground. It can make breathing feel tight, especially on hot days.</p>
+                <p><strong>Ground monitor vs model estimate:</strong> a monitor is a real sensor measuring the air in one spot. A model estimate is a computer's best guess for a wide area. Models are available everywhere, but can't see your neighbourhood.</p>
+                <p><strong>AQI</strong> is an index from 0 upwards, not a measurement in µg/m³. Different countries scale it differently.</p>
             </div>
-            {% endfor %}
-        </div>
-        {% set has_useful_station = comparison.areas | selectattr('station') | map(attribute='station') | selectattr('distance_km', 'le', 15) | list | length > 0 %}
-        {% if has_useful_station %}
-        <p class="badge">Data type: mixed — model estimates (µg/m³) plus ground measurement (AQI) from a nearby monitor</p>
-        {% else %}
-        <p class="badge">Data type: model estimate only — no ground monitor within 15 km of either neighbourhood</p>
-        {% endif %}
-        {% if comparison.same_value %}
-        <p class="callout">Both places show the same number because this model's grid is far too coarse to tell them apart. That is the problem: the air people breathe in each neighbourhood is not actually being measured here.</p>
-        {% endif %}
-        {% if comparison.same_station %}
-        <p class="callout">Both areas are served by the <strong>same</strong> ground monitor, so we can't actually tell them apart. Two neighbourhoods, one measurement.</p>
-        {% endif %}
-        <p class="hint">Model figures in µg/m³. AQI is a separate 0–500 scale used by ground monitors; it is not the same unit. Neighbourhood labels are from our location table; sources are being added.</p>
-    </section>
-    {% endif %}
-
-    {% if not comparison and neighbor_pm25 is defined and neighbor_pm25 is not none %}
-    <section class="card">
-        <h2>Compared with a place nearby</h2>
-        <div class="compare">
-            <div><span class="num">{{ pm25 }}</span><span class="cap">{{ result_city }}</span></div>
-            <div><span class="num">{{ neighbor_pm25 }}</span><span class="cap">An area about 15 km away</span></div>
-        </div>
-        <p class="hint">Fine dust in µg/m³. Air can differ a lot between neighbourhoods, which is why where you live matters.</p>
-    </section>
-    {% endif %}
-
-    {% if ozone is defined and ozone is not none %}
-    <section class="card">
-        <h2>Ground-level ozone</h2>
-        <p><strong>{{ ozone }}</strong> µg/m³ now. {% if ozone <= 100 %}That's within the WHO guideline of 100 averaged over 8 hours.{% else %}That's above the WHO guideline of 100 averaged over 8 hours, so strenuous outdoor exercise may feel harder.{% endif %}</p>
-    </section>
-    {% endif %}
-
-    {% if airqo_place %}
-    <section class="card">
-        <h2>Ground monitoring near {{ result_city }}</h2>
-        {% if airqo_place.within_range %}
-            <p>Nearest AirQo monitor: <strong>{{ airqo_place.site.name }}</strong>, {{ airqo_place.site.distance_km }} km away{% if airqo_place.site.region %} ({{ airqo_place.site.region }}{% if airqo_place.site.country %}, {{ airqo_place.site.country }}{% endif %}){% endif %}.</p>
-            {% if airqo_place.reading and airqo_place.reading.pm25 is not none %}
-            <p><strong>{{ airqo_place.reading.pm25 | round(1) }} µg/m³</strong> of fine dust measured there{% if airqo_place.reading.hours_old is not none %} ({{ airqo_place.reading.hours_old | round(1) }} h ago){% endif %}. The WHO daily guideline is 15.</p>
-            <p class="badge">Data type: ground measurement (AirQo, µg/m³)</p>
-            {% else %}
-            <p>That monitor has no recent reading available.</p>
-            {% endif %}
-            {% if airqo_place.coverage != 'nearby' %}
-            <p class="hint">That monitor is not in your immediate neighbourhood, so treat it as an indication of the wider area, not your street.</p>
-            {% endif %}
-        {% else %}
-            <p class="callout">The nearest AirQo monitor is <strong>{{ airqo_place.site.distance_km }} km</strong> away ({{ airqo_place.site.name }}{% if airqo_place.site.country %}, {{ airqo_place.site.country }}{% endif %}). No monitor on the networks we check is measuring the air here, so the numbers above are model estimates for people who aren't being directly counted.</p>
-        {% endif %}
-    </section>
-    {% endif %}
-
-    {% if station is defined %}
-    <section class="card">
-        <h2>Is the air here actually being measured?</h2>
-        {% if station %}
-            {% if station.distance_km > 50 %}
-            <p class="callout">The nearest ground monitor is <strong>{{ station.distance_km }} km</strong> away ({{ station.name }}) — far too far to represent your air. No monitor on the networks we check is measuring the air in your area, so the numbers above are model estimates.</p>
-            <p class="badge">Data type: model estimate only — no useful ground monitor in range</p>
-            {% elif station.coverage == 'none nearby' %}
-            <p class="callout">The nearest ground monitor is <strong>{{ station.distance_km }} km</strong> away ({{ station.name }}) — outside the 15 km range where a reading would represent your neighbourhood. Treat it as reference only.</p>
-            <p class="badge">Data type: mixed — reference ground measurement {{ station.distance_km }} km away (AQI {{ station.aqi_pm25 if station.aqi_pm25 is not none else 'n/a' }} — an index, not µg/m³)</p>
-            {% else %}
-            <p>The nearest ground monitor is <strong>{{ station.name }}</strong>, {{ station.distance_km }} km away.{% if station.coverage == 'wider area' %} That is in the wider area, not your immediate neighbourhood.{% endif %}</p>
-            <p class="badge">Data type: ground measurement {{ station.distance_km }} km away (AQI {{ station.aqi_pm25 if station.aqi_pm25 is not none else 'n/a' }} — an index, not µg/m³)</p>
-            {% endif %}
-        {% else %}
-            <p>We couldn't check for ground monitors right now.</p>
-        {% endif %}
-    </section>
-    {% endif %}
-
-    <section class="card">
-        <h2>Your carbon footprint</h2>
-        <p class="big">{{ footprint.total }} <span>kg CO₂e per day</span></p>
-        <p class="hint">About {{ footprint.per_year_tonnes }} tonnes a year. "CO₂e" means all climate-warming gases, converted to the equivalent amount of carbon dioxide. Your biggest share: <strong>{{ footprint.biggest }}</strong>.</p>
-
-        <ul class="breakdown">
-        {% for row in footprint.breakdown %}
-            <li>
-                <div class="row"><span>{{ row.label }}</span><span>{{ row.kg }} kg ({{ row.share }}%)</span></div>
-                <progress class="meter" value="{{ row.kg }}" max="{{ footprint.total }}" aria-label="{{ row.label }}">{{ row.kg }}</progress>
-            </li>
-        {% endfor %}
-        </ul>
-
-        {% if footprint.assumed %}
-        <p class="callout">You chose "not sure" for some answers, so we assumed: {{ footprint.assumed | join('; ') }}.</p>
-        {% endif %}
-
-        <p class="hint">This covers travel, food and home electricity only. Flights, shopping and other things aren't included. Your carbon footprint warms the whole planet. It is a separate problem from the fine dust in your local air, which comes from local and regional sources such as traffic, industry and burning.</p>
-
-        <details>
-            <summary>Where do these numbers come from?</summary>
-            <ul class="hint">
-                <li>Electricity: South Africa's 2024 national grid emission factor, 0.960 kg CO₂e per kWh (Department of Forestry, Fisheries and the Environment).</li>
-                <li>Food: Scarborough et al. (2014), <em>Climatic Change</em>. UK diets, so only an approximation for South Africa.</li>
-                <li>Cars and buses: UK Government 2025 conversion factors, so South African vehicles may differ.</li>
-                <li>Distance and electricity answers are ranges, and we use the middle of each range.</li>
-            </ul>
         </details>
-    </section>
 
-    <section class="card ai">
-        <h2>What this air could mean for your health</h2>
-        <p>{{ health_text }}</p>
-    </section>
-
-    <section class="card ai">
-        <h2>{{ result_city }} in 2030 if nothing changes</h2>
-        <p>{{ prediction_text }}</p>
-    </section>
-
-    {% if scenarios %}
-    <section class="futures">
-        <h2>Two futures for {{ result_city }} in {{ scenarios.year }}</h2>
-        <div class="futures-grid">
-            <div class="card future future-bad">
-                <h3>If nothing changes</h3>
-                <p>{{ scenarios.nothing }}</p>
+        <!-- Comparison -->
+        {% if comparison %}
+        <section class="card span-2">
+            <h2>Two neighbourhoods: {{ comparison.areas[0].name }} vs {{ comparison.areas[1].name }}</h2>
+            <div class="compare" style="display:flex; gap:20px; margin-bottom:20px;">
+                {% for a in comparison.areas %}
+                <div style="flex:1; background:var(--bg); padding:16px; border-radius:12px;">
+                    <span class="num" style="font-size:2rem; font-family:'Sora'; font-weight:800; color:var(--forest);">{{ a.pm25 if a.pm25 is not none else 'n/a' }}</span>
+                    <span class="cap" style="display:block; font-weight:600; margin-bottom:8px;">{{ a.name }} ({{ a.context }})</span>
+                    {% if a.station and a.station.coverage != 'none nearby' %}
+                    <span class="cap" style="display:block; font-size:0.85rem; color:var(--muted);">Nearest ground monitor: {{ a.station.name }}, {{ a.station.distance_km }} km away</span>
+                    <span class="cap" style="display:block; font-size:0.85rem; color:var(--muted);"><strong>Measured AQI: {{ a.station.aqi_pm25 if a.station.aqi_pm25 is not none else 'n/a' }}</strong> <em>(an index)</em></span>
+                    {% elif a.station and a.station.distance_km <= 50 %}
+                    <span class="cap" style="display:block; font-size:0.85rem; color:var(--red);"><strong>No ground monitor within 15 km.</strong></span>
+                    {% else %}
+                    <span class="cap" style="display:block; font-size:0.85rem; color:var(--red);"><strong>No ground monitor within 50 km.</strong></span>
+                    {% endif %}
+                </div>
+                {% endfor %}
             </div>
-            <div class="card future future-good">
-                <h3>If action is taken</h3>
-                <p>{{ scenarios.action }}</p>
-            </div>
-        </div>
-        <p class="footnote">Written by AI from today's air readings. These are possible scenarios, not forecasts.</p>
-    </section>
-    {% endif %}
+            <div class="chart-box"><canvas id="compareChart"></canvas></div>
+            {% if comparison.same_value %}
+            <p class="callout" style="background:#fff4e5; padding:12px; border-radius:8px; font-size:0.9rem; margin-top:16px; color:#92400e;">Both places show the same number because this model's grid is far too coarse to tell them apart. That is the problem: the air people breathe in each neighbourhood is not actually being measured here.</p>
+            {% endif %}
+        </section>
+        {% endif %}
 
-    <p class="footnote">Air data from Open-Meteo. The two sections above are written by an AI (Gemini) and are dramatic estimates, not scientific forecasts.</p>
-    <p class="footnote">Ground-monitor data: World Air Quality Index Project (aqicn.org) and AirQo.</p>
+        <!-- Carbon Footprint -->
+        <section class="card span-2">
+            <h2>Your carbon footprint</h2>
+            <p class="big" style="font-size:2.5rem; margin:8px 0 4px;">{{ footprint.total }} <span style="font-size:1rem; font-family:'Inter'; color:var(--muted); font-weight:400;">kg CO₂e per day</span></p>
+            <p class="hint">About {{ footprint.per_year_tonnes }} tonnes a year. Your biggest share: <strong>{{ footprint.biggest }}</strong>.</p>
+
+            <div class="results-grid" style="margin-top:20px; align-items:center;">
+                <div>
+                    <ul class="breakdown">
+                    {% for row in footprint.breakdown %}
+                        <li>
+                            <div class="row"><span>{{ row.label }}</span><span>{{ row.kg }} kg ({{ row.share }}%)</span></div>
+                            <progress class="meter" value="{{ row.kg }}" max="{{ footprint.total }}"></progress>
+                        </li>
+                    {% endfor %}
+                    </ul>
+                    {% if footprint.assumed %}
+                    <p class="callout" style="font-size:0.85rem; color:var(--muted);">We assumed: {{ footprint.assumed | join('; ') }}.</p>
+                    {% endif %}
+                </div>
+                <div class="chart-box small"><canvas id="footprintChart"></canvas></div>
+            </div>
+
+            <details style="margin-top:20px; font-size:0.9rem; color:var(--muted);">
+                <summary style="cursor:pointer; font-weight:600;">Where do these numbers come from?</summary>
+                <ul style="margin-top:10px; padding-left:20px;">
+                    <li>Electricity: South Africa 2024 grid factor, 0.960 kg CO₂e per kWh (DFFE).</li>
+                    <li>Food: Scarborough et al. (2014), <em>Climatic Change</em>. UK diets, an approximation for SA.</li>
+                    <li>Cars and buses: UK Government 2025 conversion factors.</li>
+                </ul>
+            </details>
+        </section>
+
+        <!-- AI Health Text -->
+        <section class="card">
+            <h2>What this air could mean for your health</h2>
+            <p>{{ health_text }}</p>
+        </section>
+
+        <!-- AI Future Text -->
+        <section class="card">
+            <h2>{{ result_city }} in 2030 if nothing changes</h2>
+            <p>{{ prediction_text }}</p>
+        </section>
+        
+        <!-- Scenarios -->
+        {% if scenarios %}
+        <section class="span-2" style="margin-top:10px;">
+            <h2 style="text-align:center;">Two futures for {{ result_city }} in {{ scenarios.year }}</h2>
+            <div class="results-grid">
+                <div class="card" style="border-top:4px solid var(--red);">
+                    <h3>If nothing changes</h3>
+                    <p>{{ scenarios.nothing }}</p>
+                </div>
+                <div class="card" style="border-top:4px solid var(--teal);">
+                    <h3>If action is taken</h3>
+                    <p>{{ scenarios.action }}</p>
+                </div>
+            </div>
+            <p class="hint" style="text-align:center; margin-top:10px;">Written by AI from today's readings. Possible scenarios, not forecasts.</p>
+        </section>
+        {% endif %}
+
+    </div>
 </main>
+
+<script>
+    window.AIRQUAL = {
+        compare: {{ compare_chart | tojson }},
+        footprint: {{ footprint.breakdown | tojson }}
+    };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
 </body>
 </html>
