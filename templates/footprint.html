@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Air quality in {{ result_city }} — AirQual</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
 {% if pm25 <= 15 %}
@@ -24,11 +25,10 @@
 
 <main class="page wide">
     <div class="nav-header">
-        <a href="/"><img src="{{ url_for('static', filename='assets/airqual-logo.svg') }}" alt="AirQual" class="brand-logo" onerror="this.style.display='none'"></a>
+        <a href="/"><img src="{{ url_for('static', filename='assets/airqual-logo.svg') }}" alt="AirQual" class="nav-logo" onerror="this.style.display='none'"></a>
         <a href="/" class="back">&larr; Check another city</a>
     </div>
 
-    <!-- Hero -->
     <section class="hero hero-{{ lvl }}">
         <div>
             <p class="eyebrow">Air right now in</p>
@@ -49,7 +49,6 @@
     </section>
 
     <div class="results-grid">
-        <!-- Glossary -->
         <details class="card span-2">
             <summary style="cursor:pointer; font-weight:600; color:var(--forest);">What do these terms mean?</summary>
             <div style="margin-top:16px; font-size:0.95rem; color:var(--muted);">
@@ -61,7 +60,6 @@
             </div>
         </details>
 
-        <!-- Comparison -->
         {% if comparison %}
         <section class="card span-2">
             <h2>Two neighbourhoods: {{ comparison.areas[0].name }} vs {{ comparison.areas[1].name }}</h2>
@@ -70,6 +68,7 @@
                 <div style="flex:1; background:var(--bg); padding:16px; border-radius:12px;">
                     <span class="num" style="font-size:2rem; font-family:'Sora'; font-weight:800; color:var(--forest);">{{ a.pm25 if a.pm25 is not none else 'n/a' }}</span>
                     <span class="cap" style="display:block; font-weight:600; margin-bottom:8px;">{{ a.name }} ({{ a.context }})</span>
+                    
                     {% if a.station and a.station.coverage != 'none nearby' %}
                     <span class="cap" style="display:block; font-size:0.85rem; color:var(--muted);">Nearest ground monitor: {{ a.station.name }}, {{ a.station.distance_km }} km away</span>
                     <span class="cap" style="display:block; font-size:0.85rem; color:var(--muted);"><strong>Measured AQI: {{ a.station.aqi_pm25 if a.station.aqi_pm25 is not none else 'n/a' }}</strong> <em>(an index)</em></span>
@@ -78,21 +77,56 @@
                     {% else %}
                     <span class="cap" style="display:block; font-size:0.85rem; color:var(--red);"><strong>No ground monitor within 50 km.</strong></span>
                     {% endif %}
+
+                    {% if a.airqo and a.airqo.pm25 is not none %}
+                    <span class="cap measured"><strong>Measured by AirQo: {{ a.airqo.pm25 }} µg/m³</strong> at {{ a.airqo_site }} ({{ a.airqo_km }} km away{% if a.airqo.hours_old is not none %}, {{ a.airqo.hours_old | round(1) }} h ago{% endif %})</span>
+                    {% endif %}
                 </div>
                 {% endfor %}
             </div>
             <div class="chart-box"><canvas id="compareChart"></canvas></div>
+            
+            {% if comparison.measured_gap %}
+            <p class="callout-note">Right now the monitors measure <strong>{{ comparison.measured_gap.diff }} µg/m³</strong> more fine dust in {{ comparison.measured_gap.higher }}. This is a single reading, not a trend, which is why AirQual keeps collecting data.</p>
+            {% endif %}
+            
             {% if comparison.same_value %}
             <p class="callout" style="background:#fff4e5; padding:12px; border-radius:8px; font-size:0.9rem; margin-top:16px; color:#92400e;">Both places show the same number because this model's grid is far too coarse to tell them apart. That is the problem: the air people breathe in each neighbourhood is not actually being measured here.</p>
             {% endif %}
         </section>
         {% endif %}
 
-        <!-- Carbon Footprint -->
+        <!-- Who is measuring the air? -->
+        <section class="card span-2">
+            <h2>Who is measuring the air here?</h2>
+            {% if monitors %}
+                {% set m = monitors[0] %}
+                {% if m.km <= 5 %}
+                <p>A monitor is close: <strong>{{ m.name }}</strong>, {{ m.km }} km away ({{ m.network }}).</p>
+                {% elif m.km <= 15 %}
+                <p>The nearest monitor is <strong>{{ m.name }}</strong>, {{ m.km }} km away ({{ m.network }}). That describes the wider area, not your neighbourhood.</p>
+                {% else %}
+                <p class="callout-note">The nearest monitor is <strong>{{ m.name }}</strong>, <strong>{{ m.km }} km</strong> away. No monitor on the networks we check is measuring the air in your area, so the numbers above are model estimates.</p>
+                {% endif %}
+            {% else %}
+                <p class="callout-note">No fine-dust monitor within 50 km of {{ result_city }} on the networks we check (AirQo and OpenAQ). The numbers above are model estimates for people who aren't being counted.</p>
+            {% endif %}
+            <div id="monitorMap" class="map-box" role="img" aria-label="Map of {{ result_city }} and the nearest air quality monitors"></div>
+            <p class="hint">Teal rings mark 5 km and 15 km. Dark dots are AirQo monitors, purple dots are OpenAQ monitors. OpenAQ monitors shown reported data in the last 30 days; AirQo activity isn't checked. <a href="/coverage">See all of South Africa &rarr;</a></p>
+        </section>
+
+        {% if ozone is not none %}
+        <section class="card">
+            <h2>Ground-level ozone</h2>
+            <p><strong>{{ ozone }}</strong> µg/m³ now (model estimate). {% if ozone <= 100 %}That's within the WHO guideline of 100 averaged over 8 hours.{% else %}That's above the WHO guideline of 100 averaged over 8 hours, so strenuous outdoor exercise may feel harder.{% endif %}</p>
+        </section>
+        {% endif %}
+
         <section class="card span-2">
             <h2>Your carbon footprint</h2>
             <p class="big" style="font-size:2.5rem; margin:8px 0 4px;">{{ footprint.total }} <span style="font-size:1rem; font-family:'Inter'; color:var(--muted); font-weight:400;">kg CO₂e per day</span></p>
             <p class="hint">About {{ footprint.per_year_tonnes }} tonnes a year. Your biggest share: <strong>{{ footprint.biggest }}</strong>.</p>
+            <p class="equiv">That's like driving about <strong>{{ footprint.car_km }} km</strong> in an average petrol car, every day.</p>
 
             <div class="results-grid" style="margin-top:20px; align-items:center;">
                 <div>
@@ -111,6 +145,38 @@
                 <div class="chart-box small"><canvas id="footprintChart"></canvas></div>
             </div>
 
+            <div class="whatif">
+                <h3>What if you changed something?</h3>
+                <div class="whatif-controls">
+                    <label>Getting around
+                        <select id="wi-transport">
+                            <option value="car">Petrol or diesel car</option>
+                            <option value="electric">Electric car</option>
+                            <option value="public">Taxi, bus or train</option>
+                            <option value="walk">Walking or cycling</option>
+                        </select>
+                    </label>
+                    <label>Diet
+                        <select id="wi-diet">
+                            <option value="meat_heavy">Meat at most meals</option>
+                            <option value="balanced">Meat a few times a week</option>
+                            <option value="low_meat">Meat once or twice a week</option>
+                            <option value="fish">Fish but no other meat</option>
+                            <option value="vegetarian">Vegetarian</option>
+                            <option value="vegan">Vegan</option>
+                        </select>
+                    </label>
+                    <label>Home electricity
+                        <select id="wi-energy">
+                            <option value="fossil">The national grid, no solar</option>
+                            <option value="mixed">The grid plus some solar</option>
+                            <option value="renewable">Mostly solar</option>
+                        </select>
+                    </label>
+                </div>
+                <p id="wi-result" class="wi-result" aria-live="polite">Change a setting to see the effect.</p>
+            </div>
+
             <details style="margin-top:20px; font-size:0.9rem; color:var(--muted);">
                 <summary style="cursor:pointer; font-weight:600;">Where do these numbers come from?</summary>
                 <ul style="margin-top:10px; padding-left:20px;">
@@ -121,19 +187,16 @@
             </details>
         </section>
 
-        <!-- AI Health Text -->
         <section class="card">
             <h2>What this air could mean for your health</h2>
             <p>{{ health_text }}</p>
         </section>
 
-        <!-- AI Future Text -->
         <section class="card">
             <h2>{{ result_city }} in 2030 if nothing changes</h2>
             <p>{{ prediction_text }}</p>
         </section>
         
-        <!-- Scenarios -->
         {% if scenarios %}
         <section class="span-2" style="margin-top:10px;">
             <h2 style="text-align:center;">Two futures for {{ result_city }} in {{ scenarios.year }}</h2>
@@ -150,16 +213,21 @@
             <p class="hint" style="text-align:center; margin-top:10px;">Written by AI from today's readings. Possible scenarios, not forecasts.</p>
         </section>
         {% endif %}
-
     </div>
+
+    <p class="footnote">Fine-dust figures: Open-Meteo (model estimates), AirQo and OpenAQ (ground monitors). Monitor AQI values: World Air Quality Index Project (aqicn.org). Data as of {{ scan_date }}.</p>
 </main>
 
 <script>
     window.AIRQUAL = {
         compare: {{ compare_chart | tojson }},
-        footprint: {{ footprint.breakdown | tojson }}
+        footprint: {{ footprint.breakdown | tojson }},
+        total: {{ footprint.total | tojson }},
+        inputs: {{ inputs | tojson }},
+        map: {{ map_data | tojson }}
     };
 </script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
 </body>
