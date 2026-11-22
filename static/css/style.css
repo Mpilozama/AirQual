@@ -42,7 +42,7 @@ h1, h2, h3, .verdict, .big {
     max-width: 1040px;
 }
 
-/* Header / Logo */
+/* Header / Logo (Fixed the huge size here) */
 .nav-header {
     display: flex;
     justify-content: space-between;
@@ -50,7 +50,13 @@ h1, h2, h3, .verdict, .big {
     margin-bottom: 30px;
 }
 .brand-logo {
-    max-width: 180px;
+    max-width: 160px;
+    height: auto;
+    display: block;
+    margin-bottom: 24px;
+}
+.nav-logo {
+    max-width: 120px;
     height: auto;
 }
 .back {
@@ -78,7 +84,7 @@ h1, h2, h3, .verdict, .big {
 
 /* Intro Hero */
 .intro {
-    background: linear-gradient(135deg, var(--forest) 0%, var(--teal-dark) 50%, var(--gold) 100%);
+    background: linear-gradient(135deg, var(--forest) 0%, var(--teal-dark) 100%);
     color: white;
     border-radius: 20px;
     padding: 48px 36px;
@@ -136,7 +142,7 @@ h1, h2, h3, .verdict, .big {
     box-shadow: var(--shadow);
 }
 .hero-good      { background: linear-gradient(135deg, #0b6e4f, #2aa7a1); }
-.hero-moderate  { background: linear-gradient(135deg, #92400e, #d99a2b); }
+.hero-moderate  { background: linear-gradient(135deg, #6b3b06, #9a5d0a); }
 .hero-unhealthy { background: linear-gradient(135deg, #9a3412, #dc2626); }
 .hero-severe    { background: linear-gradient(135deg, #7f1d1d, #3b0a0a); }
 .hero .eyebrow { margin: 0; opacity: .85; text-transform: uppercase; letter-spacing: 1px; font-size: 0.8rem; }
@@ -159,9 +165,23 @@ h1, h2, h3, .verdict, .big {
 .results-grid .card { margin-bottom: 0; }
 .span-2 { grid-column: span 2; }
 
-/* Charts */
+/* Charts & Maps */
 .chart-box { position: relative; height: 260px; width: 100%; margin-top: 16px; }
 .chart-box.small { height: 220px; max-width: 320px; margin: 16px auto 0; }
+.map-box { height: 340px; width: 100%; border-radius: 12px; border: 1px solid var(--line); margin: 16px 0 8px; }
+
+/* Callouts & Highlights */
+.callout-note { background: #fff4e5; color: #7a3d08; padding: 12px 14px; border-radius: 8px; font-size: 0.95rem; margin: 14px 0; }
+.measured { display: block; font-size: 0.85rem; color: var(--forest); margin-top: 6px; }
+
+/* Equivalents & What-If */
+.equiv { font-size: 1.05rem; margin: 10px 0 0; }
+.whatif { margin-top: 24px; padding: 20px; background: var(--bg); border-radius: 12px; }
+.whatif h3 { margin: 0 0 12px; font-size: 1.05rem; }
+.whatif-controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.whatif-controls label { font-size: 0.85rem; font-weight: 600; color: var(--forest); }
+.whatif-controls select { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: inherit; }
+.wi-result { margin: 14px 0 0; font-weight: 600; min-height: 1.5em; }
 
 /* Forms & Inputs */
 .field { margin-bottom: 20px; }
@@ -216,9 +236,13 @@ progress.meter::-webkit-progress-value { background: var(--teal); border-radius:
     .steps { grid-template-columns: 1fr; }
     .intro h1 { font-size: 2rem; }
     .gauge { margin-top: 20px; }
+    .whatif-controls { grid-template-columns: 1fr; }
+    .brand-logo { max-width: 120px; margin: 0 auto 20px auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .gauge-arc { animation: none; }
     .card { transition: none; }
 }
+
+.footnote { font-size: 0.85rem; color: var(--muted); margin-top: 28px; }
