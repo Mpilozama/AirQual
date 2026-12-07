@@ -1,6 +1,5 @@
-# EcoChange Helper
+# AirQual
 
-WTC verification code   WTC-DYLKTNNV
 
 
 **Exposing the invisible inequality in the air we breathe.**
@@ -24,7 +23,7 @@ The problem is what happens *after* the monitors are built:
 
 ## 💡 The Solution
 
-EcoChange Helper is a diagnostic tool that turns raw environmental telemetry into a **human reality check**. Enter a city and a few daily habits, and the app tells you:
+AirQual is a diagnostic tool that turns raw environmental telemetry into a **human reality check**. Enter a city and a few daily habits, and the app tells you:
 
 - **Today's air quality** at that location, with an honest label for where the number came from (ground sensor, model estimate, or reference monitor 30 km away)
 - **Whether the air is being measured at all** — by the networks this app checks
