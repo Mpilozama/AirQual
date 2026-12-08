@@ -7,13 +7,14 @@ from google import genai
 
 load_dotenv()
 
-# Put the current model name from Google's docs in .env as GEMINI_MODEL
-# so you never have to touch the code when models get retired.
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
 TIMEOUT = 10  # seconds, so a slow API can't hang the app
 
 GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search"
 AIR_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
+
+WHO_PM25_24H = 15     # µg/m³, WHO 2021 guideline, 24-hour average
+WHO_PM25_ANNUAL = 5   # µg/m³, WHO 2021 guideline, annual average
 
 _client = None
 
@@ -65,8 +66,8 @@ def get_climate_data(city):
 
 
 def get_neighbor_data(lat, lon):
-    """PLACEHOLDER: a point ~0.1 degree away. Not a real 'wealthy suburb' yet.
-    The data engineering phase should replace this with a table of labelled locations."""
+    """PLACEHOLDER: coordinates offset ~0.1° (~11 km). Replace with a labelled
+    locations table before treating this as a real neighbourhood comparison."""
     try:
         aq = requests.get(
             AIR_URL,
@@ -93,12 +94,16 @@ def calculate_footprint(transport, diet, energy):
 
 def get_climate_advice(city_data, score):
     pm25 = city_data["pm25"]
-    if pm25 > 15:
+    if pm25 > WHO_PM25_24H:
         return (
-            f"CRITICAL: {city_data['city']}'s air is {round(pm25 / 5, 1)}x over WHO limits. "
-            f"Your {score}kg footprint adds to this local crisis."
+            f"{city_data['city']}'s current PM2.5 estimate is {pm25} µg/m³, about "
+            f"{round(pm25 / WHO_PM25_24H, 1)}x the WHO 24-hour guideline of {WHO_PM25_24H}. "
+            "This is one reading, so it says little about long-term exposure."
         )
-    return "Your local air is currently stable, but every kg of CO2 matters for 2030."
+    return (
+        f"{city_data['city']}'s current PM2.5 estimate is within the WHO 24-hour guideline. "
+        "One reading says little about long-term exposure."
+    )
 
 
 def get_ai_disruption(user_data, city_data, neighbor_pm25):
@@ -114,9 +119,9 @@ def get_ai_disruption(user_data, city_data, neighbor_pm25):
     {neighbor_line}
 
     TASK: Write exactly 3 sentences, an 'Uncomfortable Truth'.
-    1. Tell them how their specific footprint (from {user_data['transport']}) is trapping heat in their community.
-    2. Explain the health damage (lungs, heart, life expectancy).
-    3. Highlight the inequality between them and the neighbor (if data is available).
+    1. Explain how their daily carbon output (from {user_data['transport']}) contributes to global warming, which is a separate problem from the local air pollution above. Do not claim it caused the local PM2.5.
+    2. Explain the health damage fine particles can do (lungs, heart). Do not quote statistics or percentages.
+    3. Mention the nearby reading only as a model estimate. Do not claim inequality unless the numbers clearly differ, and if they are equal, say the data cannot tell the two places apart.
     Tone: Disruptive, haunting, and urgent. No corporate talk. No 'lame' advice.
     """
     try:
@@ -138,9 +143,10 @@ def get_2030_prediction(city_data, score):
 
     TASK: Project the reality of this city in the year 2030 if nothing changes.
     Focus on:
-    1. The 'Heat Island' effect (how much hotter this specific city will get).
-    2. The 'Unbreathable' days per year.
+    1. How heat could change daily life in this city.
+    2. How often the air could be unhealthy to breathe.
     3. The specific impact on the general public.
+    RULES: You have no climate model. Do NOT state any number of degrees, days or percentages. Use words like "could" and "likely".
 
     TONE: Brutal, prophetic, and gritty. Max 3 sentences. No fluff.
     """
@@ -149,15 +155,16 @@ def get_2030_prediction(city_data, score):
     except Exception as e:
         print(f"[gemini error] {e}")
         return (
-            f"By 2030, {city_data['city']} faces a 2.5°C surge. "
-            "The air will move from 'unhealthy' to 'unbreathable' for 100 days a year."
+            f"By 2030, {city_data['city']} could see hotter summers and more days when the air is "
+            "unhealthy to breathe, unless emissions and pollution fall. "
+            "(General statement, not a forecast. The AI service was unavailable.)"
         )
 
-    
+
 ALLOWED_YEARS = [2030, 2035, 2040, 2050, 2075, 2100]
 
+
 def get_future_scenarios(city_data, score, neighbor_pm25, year):
-    # Clean the year so a weird value can't break the prompt
     try:
         year = int(year)
     except (TypeError, ValueError):

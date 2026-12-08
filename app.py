@@ -5,7 +5,6 @@ from datetime import datetime
 from flask import Flask, render_template, request
 
 from utils.ai_functions import (
-    calculate_footprint,
     get_2030_prediction,
     get_ai_disruption,
     get_area_comparison,
@@ -13,6 +12,7 @@ from utils.ai_functions import (
     get_future_scenarios,
     get_neighbor_data,
 )
+from utils.footprint import calculate_footprint_detailed
 from utils.stations import (
     attach_station_readings,
     get_airqo_for_place,
@@ -34,6 +34,17 @@ def _load_json(name):
         return []
 
 
+def build_compare_chart(comparison):
+    if not comparison:
+        return None
+    areas = comparison["areas"]
+    return {
+        "labels": [a["name"] for a in areas],
+        "model": [a.get("pm25") for a in areas],
+        "airqo": [(a.get("airqo") or {}).get("pm25") if a.get("airqo") else None for a in areas],
+    }
+
+
 @app.route("/")
 def index():
     return render_template("index.html")
@@ -46,12 +57,19 @@ def calculate():
     user_diet = request.form.get("diet")
     user_energy = request.form.get("energy")
     user_year = request.form.get("year", "2030")
+    user_distance = request.form.get("distance", "unsure")
+    user_kwh = request.form.get("kwh", "unsure")
+    user_household = request.form.get("household", "unsure")
 
     city_info = get_climate_data(user_city)
     if not city_info:
         return "City not found (or the air quality service is unreachable). Go back and try another location.", 404
 
-    score = calculate_footprint(user_transport, user_diet, user_energy)
+    footprint = calculate_footprint_detailed(
+        user_transport, user_distance, user_diet, user_energy, user_kwh, user_household
+    )
+    score = footprint["total"]
+
     neighbor_pm25 = get_neighbor_data(city_info["lat"], city_info["lon"])
     comparison = attach_station_readings(get_area_comparison(user_city))
     station = get_nearest_station(city_info["lat"], city_info["lon"])
@@ -69,6 +87,8 @@ def calculate():
         "footprint.html",
         result_city=city_info["city"],
         result_score=score,
+        footprint=footprint,
+        compare_chart=build_compare_chart(comparison),
         health_text=ai_verdict,
         prediction_text=prediction_text,
         pm25=city_info["pm25"],
@@ -96,7 +116,6 @@ def coverage():
         if is_active(s) and measures_pm25(s)
     ]
 
-    # Same distance bands the rest of the app uses
     for r in report:
         d = r.get("distance_km")
         if d is not None and d <= 15:
