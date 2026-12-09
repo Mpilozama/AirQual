@@ -244,3 +244,44 @@ def is_active(site, days=ACTIVE_DAYS):
 
 def measures_pm25(site):
     return "pm25" in (site.get("parameters") or [])
+
+def attach_airqo_to_comparison(comparison):
+    """Give each paired area its nearest AirQo monitor and latest reading.
+    Works for any area: the monitor is found by distance, not hand-picked."""
+    if not comparison:
+        return comparison
+    for area in comparison["areas"]:
+        place = get_airqo_for_place(area["lat"], area["lon"])
+        in_range = bool(place and place["within_range"])
+        area["airqo"] = place["reading"] if in_range else None
+        area["airqo_site"] = place["site"]["name"] if place else None
+        area["airqo_km"] = place["site"]["distance_km"] if place else None
+
+    values = [(a.get("airqo") or {}).get("pm25") for a in comparison["areas"]]
+    comparison["measured_gap"] = None
+    if None not in values and values[0] != values[1]:
+        higher = comparison["areas"][0] if values[0] > values[1] else comparison["areas"][1]
+        comparison["measured_gap"] = {
+            "higher": higher["name"],
+            "diff": round(abs(values[0] - values[1]), 1),
+        }
+    return comparison
+
+
+MONITOR_RADIUS_KM = 50
+
+def get_nearby_monitors(lat, lon, radius_km=MONITOR_RADIUS_KM, limit=25):
+    """Fine-dust monitors from AirQo and OpenAQ within radius_km, nearest first.
+    OpenAQ monitors must be active and measure PM2.5. AirQo activity is not checked."""
+    found = []
+    for s in _load_airqo_sites():
+        d = haversine_km(lat, lon, s["lat"], s["lon"])
+        if d <= radius_km:
+            found.append({"name": s["name"], "network": "AirQo", "lat": s["lat"], "lon": s["lon"], "km": d})
+    for s in _load_openaq_sites():
+        if is_active(s) and measures_pm25(s):
+            d = haversine_km(lat, lon, s["lat"], s["lon"])
+            if d <= radius_km:
+                found.append({"name": s["name"], "network": "OpenAQ", "lat": s["lat"], "lon": s["lon"], "km": d})
+    found.sort(key=lambda m: m["km"])
+    return found[:limit]
