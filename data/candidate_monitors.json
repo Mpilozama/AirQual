@@ -1,0 +1,389 @@
+[
+  {
+    "city": "Durban",
+    "province": "KwaZulu-Natal",
+    "monitors": [],
+    "pair_count": 0,
+    "pairs": []
+  },
+  {
+    "city": "Cape Town",
+    "province": "Western Cape",
+    "monitors": [
+      {
+        "name": "Keurboom Park",
+        "network": "AirQo",
+        "provider": "AirQo",
+        "reference_grade": false,
+        "lat": -33.91401989395961,
+        "lon": 18.69322770339021,
+        "km_from_centre": 24.9
+      }
+    ],
+    "pair_count": 0,
+    "pairs": []
+  },
+  {
+    "city": "Kimberley",
+    "province": "Northern Cape",
+    "monitors": [],
+    "pair_count": 0,
+    "pairs": []
+  },
+  {
+    "city": "Pretoria",
+    "province": "Gauteng",
+    "monitors": [
+      {
+        "name": "University of Pretoria",
+        "network": "AirQo",
+        "provider": "AirQo",
+        "reference_grade": false,
+        "lat": -25.755768711242784,
+        "lon": 28.22605261450924,
+        "km_from_centre": 4.0
+      },
+      {
+        "name": "PTA-NORTH",
+        "network": "AirQo",
+        "provider": "AirQo",
+        "reference_grade": false,
+        "lat": -25.67999278251351,
+        "lon": 28.151392788455592,
+        "km_from_centre": 8.1
+      },
+      {
+        "name": "Irene SAWS",
+        "network": "AirQo",
+        "provider": "AirQo",
+        "reference_grade": false,
+        "lat": -25.895260965105198,
+        "lon": 28.205908801960785,
+        "km_from_centre": 16.8
+      },
+      {
+        "name": "South African Weather Station (SAWS)",
+        "network": "AirQo",
+        "provider": "AirQo",
+        "reference_grade": false,
+        "lat": -25.906411440846647,
+        "lon": 28.21068378875048,
+        "km_from_centre": 18.1
+      },
+      {
+        "name": "Glen Auston",
+        "network": "AirQo",
+        "provider": "AirQo",
+        "reference_grade": false,
+        "lat": -25.94073265345427,
+        "lon": 28.148406416912465,
+        "km_from_centre": 22.1
+      },
+      {
+        "name": "Lion Pride 1 - Serengeti 782",
+        "network": "AirQo",
+        "provider": "AirQo",
+        "reference_grade": false,
+        "lat": -26.000333780829905,
+        "lon": 27.929364596156447,
+        "km_from_centre": 38.4
+      }
+    ],
+    "pair_count": 8,
+    "pairs": [
+      {
+        "a": "University of Pretoria",
+        "b": "PTA-NORTH",
+        "km_apart": 11.3
+      },
+      {
+        "a": "University of Pretoria",
+        "b": "Irene SAWS",
+        "km_apart": 15.6
+      },
+      {
+        "a": "University of Pretoria",
+        "b": "South African Weather Station (SAWS)",
+        "km_apart": 16.8
+      },
+      {
+        "a": "University of Pretoria",
+        "b": "Glen Auston",
+        "km_apart": 22.0
+      },
+      {
+        "a": "PTA-NORTH",
+        "b": "Irene SAWS",
+        "km_apart": 24.6
+      },
+      {
+        "a": "Irene SAWS",
+        "b": "Glen Auston",
+        "km_apart": 7.7
+      },
+      {
+        "a": "South African Weather Station (SAWS)",
+        "b": "Glen Auston",
+        "km_apart": 7.3
+      },
+      {
+        "a": "Glen Auston",
+        "b": "Lion Pride 1 - Serengeti 782",
+        "km_apart": 22.9
+      }
+    ]
+  },
+  {
+    "city": "Polokwane",
+    "province": "Limpopo",
+    "monitors": [],
+    "pair_count": 0,
+    "pairs": []
+  },
+  {
+    "city": "Pietermaritzburg",
+    "province": "KwaZulu-Natal",
+    "monitors": [],
+    "pair_count": 0,
+    "pairs": []
+  },
+  {
+    "city": "Upington",
+    "province": "Northern Cape",
+    "monitors": [],
+    "pair_count": 0,
+    "pairs": []
+  },
+  {
+    "city": "East London",
+    "province": "Eastern Cape",
+    "monitors": [],
+    "pair_count": 0,
+    "pairs": []
+  },
+  {
+    "city": "Johannesburg",
+    "province": "Gauteng",
+    "monitors": [
+      {
+        "name": "Sandton Health department",
+        "network": "AirQo",
+        "provider": "AirQo",
+        "reference_grade": false,
+        "lat": -26.09688963842776,
+        "lon": 28.061259806103568,
+        "km_from_centre": 11.8
+      },
+      {
+        "name": "Phefeni Senior Secondary School",
+        "network": "AirQo",
+        "provider": "AirQo",
+        "reference_grade": false,
+        "lat": -26.2389533198957,
+        "lon": 27.905852346193438,
+        "km_from_centre": 14.3
+      },
+      {
+        "name": "Germiston Clinic",
+        "network": "AirQo",
+        "provider": "AirQo",
+        "reference_grade": false,
+        "lat": -26.230743912114782,
+        "lon": 28.190075262984003,
+        "km_from_centre": 14.9
+      },
+      {
+        "name": "Copper college",
+        "network": "AirQo",
+        "provider": "AirQo",
+        "reference_grade": false,
+        "lat": -26.35699179658977,
+        "lon": 27.979630955688364,
+        "km_from_centre": 18.3
+      },
+      {
+        "name": "Lion Pride 1 - Serengeti 782",
+        "network": "AirQo",
+        "provider": "AirQo",
+        "reference_grade": false,
+        "lat": -26.000333780829905,
+        "lon": 27.929364596156447,
+        "km_from_centre": 25.2
+      },
+      {
+        "name": "Waste Depot Landfield",
+        "network": "AirQo",
+        "provider": "AirQo",
+        "reference_grade": false,
+        "lat": -26.122128472837048,
+        "lon": 27.793108951485802,
+        "km_from_centre": 26.5
+      },
+      {
+        "name": "Glen Auston",
+        "network": "AirQo",
+        "provider": "AirQo",
+        "reference_grade": false,
+        "lat": -25.94073265345427,
+        "lon": 28.148406416912465,
+        "km_from_centre": 30.9
+      },
+      {
+        "name": "South African Weather Station (SAWS)",
+        "network": "AirQo",
+        "provider": "AirQo",
+        "reference_grade": false,
+        "lat": -25.906411440846647,
+        "lon": 28.21068378875048,
+        "km_from_centre": 36.9
+      },
+      {
+        "name": "Irene SAWS",
+        "network": "AirQo",
+        "provider": "AirQo",
+        "reference_grade": false,
+        "lat": -25.895260965105198,
+        "lon": 28.205908801960785,
+        "km_from_centre": 37.8
+      },
+      {
+        "name": "Simunye Mine",
+        "network": "AirQo",
+        "provider": "AirQo",
+        "reference_grade": false,
+        "lat": -26.32018576918007,
+        "lon": 27.675932171268617,
+        "km_from_centre": 38.9
+      },
+      {
+        "name": "Waste Management depot",
+        "network": "AirQo",
+        "provider": "AirQo",
+        "reference_grade": false,
+        "lat": -26.561032192726017,
+        "lon": 28.017172216737958,
+        "km_from_centre": 40.0
+      }
+    ],
+    "pair_count": 13,
+    "pairs": [
+      {
+        "a": "Sandton Health department",
+        "b": "Phefeni Senior Secondary School",
+        "km_apart": 22.1
+      },
+      {
+        "a": "Sandton Health department",
+        "b": "Germiston Clinic",
+        "km_apart": 19.7
+      },
+      {
+        "a": "Sandton Health department",
+        "b": "Lion Pride 1 - Serengeti 782",
+        "km_apart": 17.0
+      },
+      {
+        "a": "Sandton Health department",
+        "b": "Glen Auston",
+        "km_apart": 19.4
+      },
+      {
+        "a": "Phefeni Senior Secondary School",
+        "b": "Copper college",
+        "km_apart": 15.0
+      },
+      {
+        "a": "Phefeni Senior Secondary School",
+        "b": "Waste Depot Landfield",
+        "km_apart": 17.2
+      },
+      {
+        "a": "Phefeni Senior Secondary School",
+        "b": "Simunye Mine",
+        "km_apart": 24.6
+      },
+      {
+        "a": "Copper college",
+        "b": "Waste Management depot",
+        "km_apart": 23.0
+      },
+      {
+        "a": "Lion Pride 1 - Serengeti 782",
+        "b": "Waste Depot Landfield",
+        "km_apart": 19.2
+      },
+      {
+        "a": "Lion Pride 1 - Serengeti 782",
+        "b": "Glen Auston",
+        "km_apart": 22.9
+      },
+      {
+        "a": "Waste Depot Landfield",
+        "b": "Simunye Mine",
+        "km_apart": 24.9
+      },
+      {
+        "a": "Glen Auston",
+        "b": "South African Weather Station (SAWS)",
+        "km_apart": 7.3
+      },
+      {
+        "a": "Glen Auston",
+        "b": "Irene SAWS",
+        "km_apart": 7.7
+      }
+    ]
+  },
+  {
+    "city": "Rustenburg",
+    "province": "North West",
+    "monitors": [
+      {
+        "name": "Phokeng Water Reservoir AQS",
+        "network": "AirQo",
+        "provider": "AirQo",
+        "reference_grade": false,
+        "lat": -25.577293462713115,
+        "lon": 27.151016325547324,
+        "km_from_centre": 13.6
+      }
+    ],
+    "pair_count": 0,
+    "pairs": []
+  },
+  {
+    "city": "Gqeberha",
+    "province": "Eastern Cape",
+    "monitors": [],
+    "pair_count": 0,
+    "pairs": []
+  },
+  {
+    "city": "Mbombela",
+    "province": "Mpumalanga",
+    "monitors": [],
+    "pair_count": 0,
+    "pairs": []
+  },
+  {
+    "city": "George",
+    "province": "Western Cape",
+    "monitors": [],
+    "pair_count": 0,
+    "pairs": []
+  },
+  {
+    "city": "Bloemfontein",
+    "province": "Free State",
+    "monitors": [],
+    "pair_count": 0,
+    "pairs": []
+  },
+  {
+    "city": "Mahikeng",
+    "province": "North West",
+    "monitors": [],
+    "pair_count": 0,
+    "pairs": []
+  }
+]
